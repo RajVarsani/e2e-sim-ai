@@ -15,7 +15,7 @@ type User = { id: number; email: string; name: string; role: "admin" | "portal" 
 type Letter = {
   id: number; title: string; body: string; recipient_id: number | null; published: number;
   status: string; version: number; rendered_body: string | null; rendered_version: number | null;
-  force_fail: number; updated_at: number;
+  force_fail: number; updated_at: number; read_at: number | null;
 };
 
 const app = new Hono<{ Variables: { user: User } }>();
@@ -89,6 +89,21 @@ app.post("/letters", auth, adminOnly, async (c) => {
   return c.json(adminView(fresh(Number(r.lastInsertRowid))!), 201);
 });
 
+// admin: letter templates
+type Template = { id: number; name: string; title: string; body: string };
+app.get("/templates", auth, adminOnly, (c) =>
+  c.json(db.query("SELECT id, name, title, body FROM templates ORDER BY id").all() as Template[]));
+app.post("/templates", auth, adminOnly, async (c) => {
+  const { name, title, body } = await c.req.json().catch(() => ({}));
+  if (!name || !title || !body) return c.json({ error: "name, title and body are required" }, 400);
+  const r = db.query("INSERT INTO templates (name, title, body) VALUES (?, ?, ?)").run(name, title, body);
+  return c.json(db.query("SELECT id, name, title, body FROM templates WHERE id = ?").get(Number(r.lastInsertRowid)), 201);
+});
+app.delete("/templates/:id", auth, adminOnly, (c) => {
+  db.query("DELETE FROM templates WHERE id = ?").run(Number(c.req.param("id")));
+  return c.json({ ok: true });
+});
+
 function startRender(id: number, forceFail: boolean) {
   const delay = 2000 + Math.random() * 4000;
   db.query("UPDATE letters SET status = 'rendering', render_at = ?, force_fail = ?, updated_at = ? WHERE id = ?")
@@ -124,6 +139,7 @@ app.delete("/letters/:id", auth, adminOnly, (c) => {
 // portal inbox: only the caller's own published letters
 const inboxItem = (l: Letter) => ({
   id: l.id, title: l.title, status: l.status, updatedAt: l.updated_at,
+  read: l.status === "ready" && !!l.read_at,
   content: l.status === "ready" ? l.rendered_body : null,
 });
 app.get("/inbox", auth, (c) => {
@@ -133,7 +149,12 @@ app.get("/inbox", auth, (c) => {
 app.get("/inbox/:id", auth, (c) => {
   const u = c.get("user");
   const l = db.query("SELECT * FROM letters WHERE id = ? AND published = 1 AND recipient_id = ?").get(Number(c.req.param("id")), u.id) as Letter | null;
-  return l ? c.json(inboxItem(l)) : c.json({ error: "not found" }, 404);
+  if (!l) return c.json({ error: "not found" }, 404);
+  if (l.status === "ready" && !l.read_at) {
+    db.query("UPDATE letters SET read_at = ? WHERE id = ?").run(Date.now(), l.id);
+    l.read_at = Date.now();
+  }
+  return c.json(inboxItem(l));
 });
 
 // CRM connection
@@ -142,6 +163,12 @@ app.get("/crm/connection", auth, (c) => {
   const conn = db.query("SELECT connected_at FROM crm_connections WHERE user_id = ?").get(u.id) as { connected_at: number } | null;
   const clients = db.query("SELECT external_id AS id, name, email FROM crm_clients WHERE user_id = ? ORDER BY id").all(u.id);
   return c.json({ connected: !!conn, connectedAt: conn?.connected_at ?? null, clients });
+});
+app.get("/crm/clients", auth, (c) => {
+  const u = c.get("user");
+  const q = (c.req.query("q") ?? "").trim().toLowerCase();
+  const clients = db.query("SELECT external_id AS id, name, email FROM crm_clients WHERE user_id = ? ORDER BY id").all(u.id) as { id: string; name: string; email: string }[];
+  return c.json(q ? clients.filter((cl) => cl.name?.toLowerCase().includes(q) || cl.email?.toLowerCase().includes(q)) : clients);
 });
 app.post("/crm/connect", auth, async (c) => {
   const u = c.get("user");
