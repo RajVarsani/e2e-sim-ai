@@ -82,9 +82,13 @@ app.get("/letters/:id", auth, adminOnly, (c) => {
   const l = fresh(Number(c.req.param("id")));
   return l ? c.json(adminView(l)) : c.json({ error: "not found" }, 404);
 });
+const trimmed = (v: unknown) => (typeof v === "string" ? v.trim() : "");
 app.post("/letters", auth, adminOnly, async (c) => {
-  const { title, body, recipientId } = await c.req.json();
-  if (!title || !body || !recipientId) return c.json({ error: "title, body and recipientId are required" }, 400);
+  const { title: rawTitle, body: rawBody, recipientId } = await c.req.json();
+  const title = trimmed(rawTitle), body = trimmed(rawBody);
+  if (!title) return c.json({ error: "Title is required" }, 400);
+  if (!body) return c.json({ error: "Body is required" }, 400);
+  if (!recipientId) return c.json({ error: "title, body and recipientId are required" }, 400);
   const r = db.query("INSERT INTO letters (title, body, recipient_id, updated_at) VALUES (?, ?, ?, ?)").run(title, body, recipientId, Date.now());
   return c.json(adminView(fresh(Number(r.lastInsertRowid))!), 201);
 });
@@ -117,8 +121,12 @@ app.put("/letters/:id", auth, adminOnly, async (c) => {
   const l = fresh(id);
   if (!l) return c.json({ error: "not found" }, 404);
   const b = await c.req.json();
+  const title = b.title === undefined || b.title === null ? l.title : trimmed(b.title);
+  const body = b.body === undefined || b.body === null ? l.body : trimmed(b.body);
+  if (!title) return c.json({ error: "Title is required" }, 400);
+  if (!body) return c.json({ error: "Body is required" }, 400);
   db.query("UPDATE letters SET title = ?, body = ?, recipient_id = ?, version = version + 1, updated_at = ? WHERE id = ?")
-    .run(b.title ?? l.title, b.body ?? l.body, b.recipientId ?? l.recipient_id, Date.now(), id);
+    .run(title, body, b.recipientId ?? l.recipient_id, Date.now(), id);
   if (l.published) startRender(id, wantsFail(c));
   return c.json(adminView(fresh(id)!));
 });
