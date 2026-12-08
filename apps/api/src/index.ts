@@ -139,7 +139,7 @@ app.delete("/letters/:id", auth, adminOnly, (c) => {
 // portal inbox: only the caller's own published letters
 const inboxItem = (l: Letter) => ({
   id: l.id, title: l.title, status: l.status, updatedAt: l.updated_at,
-  content: l.status === "ready" ? l.rendered_body : null,
+  content: l.status === "delivered" ? l.rendered_body : null,
 });
 app.get("/inbox", auth, (c) => {
   const u = c.get("user");
@@ -203,13 +203,13 @@ if (TEST_MODE) {
   app.post("/test/seed", async (c) => {
     const { letters = [] } = await c.req.json().catch(() => ({}));
     const out: unknown[] = [];
-    for (const l of letters as { title: string; body: string; recipientEmail: string; status?: "draft" | "ready" }[]) {
+    for (const l of letters as { title: string; body: string; recipientEmail: string; status?: "draft" | "delivered" | "ready" }[]) {
       const u = db.query("SELECT id FROM users WHERE email = ?").get(l.recipientEmail) as { id: number } | null;
       if (!u) return c.json({ error: `unknown recipient ${l.recipientEmail}` }, 400);
-      const ready = l.status === "ready";
+      const ready = l.status === "delivered" || l.status === "ready"; // "ready" is a deprecated alias
       const r = db.query(
         "INSERT INTO letters (title, body, recipient_id, published, status, rendered_body, rendered_version, updated_at) VALUES (?, ?, ?, ?, ?, ?, 1, ?)",
-      ).run(l.title, l.body, u.id, ready ? 1 : 0, ready ? "ready" : "draft", ready ? l.body : null, Date.now());
+      ).run(l.title, l.body, u.id, ready ? 1 : 0, ready ? "delivered" : "draft", ready ? l.body : null, Date.now());
       out.push(adminView(fresh(Number(r.lastInsertRowid))!));
     }
     return c.json({ letters: out }, 201);

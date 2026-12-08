@@ -20,6 +20,8 @@ CREATE TABLE IF NOT EXISTS crm_connections (user_id INTEGER PRIMARY KEY, access_
 CREATE TABLE IF NOT EXISTS crm_clients (id INTEGER PRIMARY KEY, user_id INTEGER, external_id TEXT, name TEXT, email TEXT);
 `);
 
+db.exec("UPDATE letters SET status = 'delivered' WHERE status = 'ready'");
+
 export function wipeAndSeed() {
   db.exec("DELETE FROM users; DELETE FROM sessions; DELETE FROM letters; DELETE FROM crm_connections; DELETE FROM crm_clients; DELETE FROM templates;");
   const ins = db.prepare("INSERT INTO users (email, name, password, role) VALUES (?, ?, ?, ?)");

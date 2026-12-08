@@ -12,7 +12,7 @@ test.describe("Portal navigation", () => {
     await createLetter(page, title, "Nav body", "Alice");
     const row = page.getByRole("row").filter({ hasText: title });
     await row.getByRole("button", { name: "Publish" }).click();
-    await expect(row.getByRole("cell", { name: "ready" })).toBeVisible({ timeout: 15_000 });
+    await expect(row.getByRole("cell", { name: "delivered" })).toBeVisible({ timeout: 15_000 });
 
     const alice = await newSession(browser);
     try {

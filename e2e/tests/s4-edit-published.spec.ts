@@ -14,13 +14,13 @@ test.describe("Letters", () => {
     const oldBody = "Hello Alice, welcome aboard.";
     const newBody = "Updated body text";
 
-    // 1. In admin, sign in, create letter 'Welcome for Alice' for Alice, publish and wait for ready.
+    // 1. In admin, sign in, create letter 'Welcome for Alice' for Alice, publish and wait for delivered.
     await adminLogin(page);
     await createLetter(page, title, oldBody, "Alice");
     const row = page.getByRole("row").filter({ hasText: title });
     await expect(row).toBeVisible();
     await row.getByRole("button", { name: "Publish" }).click();
-    await expect(row.getByRole("cell", { name: "ready" })).toBeVisible({ timeout: 15_000 });
+    await expect(row.getByRole("cell", { name: "delivered" })).toBeVisible({ timeout: 15_000 });
 
     // 2. Edit the letter body to 'Updated body text' and save.
     await row.getByRole("button", { name: "Edit" }).click();
@@ -30,7 +30,7 @@ test.describe("Letters", () => {
     await expect(row.getByRole("cell", { name: "rendering" })).toBeVisible();
 
     // 3. Wait up to ~10s.
-    await expect(row.getByRole("cell", { name: "ready" })).toBeVisible({ timeout: 15_000 });
+    await expect(row.getByRole("cell", { name: "delivered" })).toBeVisible({ timeout: 15_000 });
 
     // 4. In a second session sign in to portal as Alice and open the letter from inbox.
     const alice = await newSession(browser);
