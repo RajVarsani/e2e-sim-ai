@@ -8,7 +8,7 @@ test.describe("Letters", () => {
 
   test("T09 Portal CRM client search", async ({ page }) => {
     await portalLogin(page, "alice");
-    await page.getByRole("button", { name: "Connect CRM" }).click();
+    await page.getByRole("button", { name: "Connect your CRM" }).click();
     await signIn(page, "crm.user@example.test", "crm-pass-1");
     await page.getByRole("button", { name: "Allow" }).click();
     await expect(page).toHaveURL(new RegExp(`^${urls.portal}/`));
@@ -36,7 +36,7 @@ test.describe("Letters", () => {
 
   test("T09 GET /crm/clients filters by name or email, case-insensitive", async ({ page }) => {
     await portalLogin(page, "alice");
-    await page.getByRole("button", { name: "Connect CRM" }).click();
+    await page.getByRole("button", { name: "Connect your CRM" }).click();
     await signIn(page, "crm.user@example.test", "crm-pass-1");
     await page.getByRole("button", { name: "Allow" }).click();
     await expect(page.getByRole("list", { name: "CRM clients" }).getByRole("listitem")).toHaveCount(4);
