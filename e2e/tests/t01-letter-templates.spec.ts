@@ -8,7 +8,7 @@ test.describe("Letters", () => {
 
   test("T01 Admin saves a template and starts a letter from it after reload", async ({ page }) => {
     await adminLogin(page);
-    const form = page.getByRole("form", { name: "New letter" });
+    const form = page.getByRole("form", { name: "Compose letter" });
     const template = page.getByLabel("Template");
     await expect(template.getByRole("option")).toHaveText(["Start from scratch"]);
 
@@ -19,7 +19,7 @@ test.describe("Letters", () => {
     await expect(template.getByRole("option")).toHaveText(["Start from scratch", "Welcome pack"]);
 
     await page.reload();
-    await expect(page.getByRole("heading", { name: "Letters Admin" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Letter Studio" })).toBeVisible();
     await expect(template.getByRole("option")).toHaveText(["Start from scratch", "Welcome pack"]);
     await template.selectOption({ label: "Welcome pack" });
     await expect(form.getByLabel("Title")).toHaveValue("Welcome pack");

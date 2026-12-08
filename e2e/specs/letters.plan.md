@@ -33,7 +33,7 @@ Test plan for the letters system: admin app (http://admin.localhost:5201), porta
     - expect: Letters list is shown
   2. Create a new letter titled 'Welcome for Alice' addressed to Alice with a body, and save.
     - expect: Letter appears in list with status draft
-  3. Click Publish.
+  3. Click Send.
     - expect: Status changes to rendering
   4. Wait up to ~10s for the render.
     - expect: Status becomes ready
@@ -78,11 +78,11 @@ Test plan for the letters system: admin app (http://admin.localhost:5201), porta
 **Steps:**
   1. Sign in to admin, then open http://admin.localhost:5201/?forceFail=1 and create letter 'Welcome for Alice' for Alice.
     - expect: Letter is in draft
-  2. Click Publish.
+  2. Click Send.
     - expect: Status goes to rendering
   3. Wait up to ~10s.
     - expect: Status becomes failed
-    - expect: A Retry button is visible
+    - expect: A Resend button is visible
   4. In a second session sign in to portal as alice@example.test / alice-pass-1.
     - expect: Inbox lists the letter with status failed
 
