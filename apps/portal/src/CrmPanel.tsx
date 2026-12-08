@@ -22,7 +22,7 @@ export default function CrmPanel() {
       {data?.connected ? (
         <>
           <p className="ok" role="status">CRM connected</p>
-          <h3>Clients</h3>
+          <h3>Clients ({data.clients.length})</h3>
           <ClientList />
         </>
       ) : (
