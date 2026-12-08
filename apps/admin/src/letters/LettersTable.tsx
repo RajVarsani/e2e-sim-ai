@@ -1,6 +1,8 @@
 import { useState } from "react";
 import type { Letter, Recipient } from "./types";
 
+const STATUSES = ["draft", "rendering", "ready", "failed"];
+
 type Props = {
   letters: Letter[];
   recipients: Recipient[];
@@ -15,6 +17,8 @@ type Props = {
 
 export default function LettersTable({ letters, recipients, selected, onToggle, onPublishSelected, onEdit, onDuplicate, onPublish, onRemove }: Props) {
   const [confirmingId, setConfirmingId] = useState<number | null>(null);
+  const [status, setStatus] = useState("");
+  const visible = status ? letters.filter((l) => l.status === status) : letters;
 
   async function remove(l: Letter) {
     if (await onRemove(l)) setConfirmingId(null);
@@ -24,10 +28,16 @@ export default function LettersTable({ letters, recipients, selected, onToggle, 
     <>
       <h2>Letters</h2>
       <button onClick={onPublishSelected} disabled={selected.length === 0}>Publish selected</button>
+      <label>Status
+        <select value={status} onChange={(e) => setStatus(e.target.value)}>
+          <option value="">All</option>
+          {STATUSES.map((st) => <option key={st} value={st}>{st}</option>)}
+        </select>
+      </label>
       <table>
         <thead><tr><th></th><th>Title</th><th>Recipient</th><th>Status</th><th>Actions</th></tr></thead>
         <tbody>
-          {letters.map((l) => (
+          {visible.map((l) => (
             <tr key={l.id}>
               <td>{!l.published && <input type="checkbox" aria-label={`Select ${l.title}`} checked={selected.includes(l.id)} onChange={(e) => onToggle(l.id, e.target.checked)} />}</td>
               <td>{l.title}</td>
@@ -51,7 +61,7 @@ export default function LettersTable({ letters, recipients, selected, onToggle, 
               </td>
             </tr>
           ))}
-          {letters.length === 0 && <tr><td colSpan={5}>Nothing here yet. Compose your first letter above.</td></tr>}
+          {visible.length === 0 && <tr><td colSpan={5}>{status ? "No letters with this status." : "Nothing here yet. Compose your first letter above."}</td></tr>}
         </tbody>
       </table>
     </>
