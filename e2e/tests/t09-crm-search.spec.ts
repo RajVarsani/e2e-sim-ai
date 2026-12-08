@@ -14,12 +14,13 @@ test.describe("Letters", () => {
     await expect(page).toHaveURL(new RegExp(`^${urls.portal}/`));
 
     const clients = page.getByRole("list", { name: "CRM clients" });
-    await expect(clients.getByRole("listitem")).toHaveCount(3);
+    await expect(clients.getByRole("listitem")).toHaveCount(4);
 
     const search = page.getByLabel("Search clients");
     await search.fill("JORDAN");
     await expect(clients.getByRole("listitem")).toHaveCount(1);
     await expect(clients).toContainText("Jordan Lee");
+    await expect(page.getByRole("heading", { name: "Clients (4)" })).toBeVisible();
 
     await search.fill("example");
     await expect(clients.getByRole("listitem").first()).toBeVisible();
@@ -29,7 +30,7 @@ test.describe("Letters", () => {
     await expect(clients.getByRole("listitem")).toHaveCount(0);
 
     await search.fill("");
-    await expect(clients.getByRole("listitem")).toHaveCount(3);
+    await expect(clients.getByRole("listitem")).toHaveCount(4);
     await expect(page.getByText("No clients found.")).toHaveCount(0);
   });
 
@@ -38,7 +39,7 @@ test.describe("Letters", () => {
     await page.getByRole("button", { name: "Connect CRM" }).click();
     await signIn(page, "crm.user@example.test", "crm-pass-1");
     await page.getByRole("button", { name: "Allow" }).click();
-    await expect(page.getByRole("list", { name: "CRM clients" }).getByRole("listitem")).toHaveCount(3);
+    await expect(page.getByRole("list", { name: "CRM clients" }).getByRole("listitem")).toHaveCount(4);
 
     const token = await page.evaluate(() => localStorage.getItem("token"));
     const get = async (q?: string) => {
@@ -46,7 +47,7 @@ test.describe("Letters", () => {
       expect(r.status).toBe(200);
       return (await r.json()) as { name: string; email: string }[];
     };
-    expect(await get()).toHaveLength(3);
+    expect(await get()).toHaveLength(4);
     expect((await get("sam")).map((c) => c.name)).toEqual(["Sam Patel"]);
     expect(await get("nomatch")).toEqual([]);
     const email = (await get()).find((c) => c.name === "Riley Chen")!.email;
