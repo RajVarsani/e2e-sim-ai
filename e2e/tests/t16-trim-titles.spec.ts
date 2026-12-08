@@ -9,15 +9,15 @@ test.describe("Letter validation", () => {
 
   test("T16 Whitespace-only title is rejected in admin, keeps the form and clears on next save", async ({ page }) => {
     await adminLogin(page);
-    const form = page.getByRole("form", { name: "New letter" });
+    const form = page.getByRole("form", { name: "Compose letter" });
     await createLetter(page, "   ", "Some body", "Alice");
     await expect(page.getByRole("alert")).toHaveText("Title is required");
     await expect(form.getByLabel("Body")).toHaveValue("Some body");
     await expect(form.getByLabel("Title")).toHaveValue("   ");
-    await expect(page.getByText("No letters yet.")).toBeVisible();
+    await expect(page.getByText("Nothing here yet. Compose your first letter above.")).toBeVisible();
 
     await form.getByLabel("Title").fill("  Padded title  ");
-    await form.getByRole("button", { name: "Create letter" }).click();
+    await form.getByRole("button", { name: "Save draft" }).click();
     await expect(page.getByRole("alert")).toHaveCount(0);
     await expect(page.getByRole("cell", { name: "Padded title", exact: true })).toBeVisible();
   });
