@@ -19,7 +19,7 @@ test.describe("Letters", () => {
     await expect(row.getByRole("button", { name: "Edit" })).toBeVisible();
     await expect(row.getByRole("button", { name: "Duplicate" })).toHaveCount(0);
 
-    await row.getByRole("button", { name: "Publish" }).click();
+    await row.getByRole("button", { name: "Send" }).click();
     await expect(row.getByRole("cell", { name: "ready" })).toBeVisible({ timeout: 15_000 });
     await expect(row.getByRole("button", { name: "Edit" })).toHaveCount(0);
 
@@ -46,7 +46,7 @@ test.describe("Letters", () => {
     await expect(editForm.getByLabel("Body")).toHaveValue(body);
     await editForm.getByLabel("Body").fill("Edited copy");
     await editForm.getByRole("button", { name: "Save changes" }).click();
-    await copy.getByRole("button", { name: "Publish" }).click();
+    await copy.getByRole("button", { name: "Send" }).click();
     await expect(copy.getByRole("cell", { name: "ready" })).toBeVisible({ timeout: 15_000 });
   });
 });
