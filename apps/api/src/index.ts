@@ -101,10 +101,10 @@ app.put("/letters/:id", auth, adminOnly, async (c) => {
   const id = Number(c.req.param("id"));
   const l = fresh(id);
   if (!l) return c.json({ error: "not found" }, 404);
+  if (l.published) return c.json({ error: "Published letters cannot be edited" }, 409);
   const b = await c.req.json();
   db.query("UPDATE letters SET title = ?, body = ?, recipient_id = ?, version = version + 1, updated_at = ? WHERE id = ?")
     .run(b.title ?? l.title, b.body ?? l.body, b.recipientId ?? l.recipient_id, Date.now(), id);
-  if (l.published) startRender(id, wantsFail(c));
   return c.json(adminView(fresh(id)!));
 });
 app.post("/letters/:id/publish", auth, adminOnly, (c) => {
