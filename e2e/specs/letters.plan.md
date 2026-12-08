@@ -55,7 +55,7 @@ Test plan for the letters system: admin app (http://admin.localhost:5201), porta
     - expect: Browser redirects back to portal at http://portal.localhost:5202
   4. View the CRM clients on the portal.
     - expect: CRM shown as connected
-    - expect: Clients Jordan Lee, Sam Patel and Riley Chen are listed
+    - expect: Clients Jordan Lee, Sam Patel, Riley Chen and Morgan Diaz are listed under a "Clients (4)" heading
 
 #### 1.4. S4 Edit published letter re-renders and Alice sees new body
 
