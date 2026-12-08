@@ -58,10 +58,25 @@ async function adminOnly(c: Context, next: () => Promise<void>) {
 app.get("/health", (c) => c.json({ ok: true }));
 
 // auth
+const LOGIN_MAX_FAILS = 5;
+const LOGIN_WINDOW_MS = 10 * 60 * 1000;
+const loginFails = new Map<string, number[]>();
+const recentFails = (key: string) => {
+  const recent = (loginFails.get(key) ?? []).filter((t) => Date.now() - t < LOGIN_WINDOW_MS);
+  if (recent.length) loginFails.set(key, recent); else loginFails.delete(key);
+  return recent;
+};
+
 app.post("/auth/login", async (c) => {
   const { email, password } = await c.req.json().catch(() => ({}));
+  const key = String(email ?? "").trim().toLowerCase();
+  if (recentFails(key).length >= LOGIN_MAX_FAILS) return c.json({ error: "Too many attempts. Try again in 10 minutes." }, 429);
   const row = db.query("SELECT id, email, name, role, password FROM users WHERE email = ?").get(String(email ?? "")) as (User & { password: string }) | null;
-  if (!row || row.password !== hash(String(password ?? ""))) return c.json({ error: "Invalid email or password" }, 401);
+  if (!row || row.password !== hash(String(password ?? ""))) {
+    loginFails.set(key, [...recentFails(key), Date.now()]);
+    return c.json({ error: "Invalid email or password" }, 401);
+  }
+  loginFails.delete(key);
   const token = crypto.randomUUID();
   db.query("INSERT INTO sessions (token, user_id) VALUES (?, ?)").run(token, row.id);
   return c.json({ token, user: { id: row.id, email: row.email, name: row.name, role: row.role } });
@@ -206,7 +221,7 @@ app.delete("/crm/connection", auth, (c) => {
 
 // test support
 if (TEST_MODE) {
-  app.post("/test/reset", (c) => { wipeAndSeed(); return c.json({ ok: true }); });
+  app.post("/test/reset", (c) => { wipeAndSeed(); loginFails.clear(); return c.json({ ok: true }); });
   app.get("/test/routes", (c) => {
     const all = [...new Set(app.routes.filter((r) => r.method !== "ALL" && !r.path.startsWith("/test/")).map((r) => `${r.method} ${r.path}`))];
     const hit = [...routeHits];
