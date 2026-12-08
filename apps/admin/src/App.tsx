@@ -9,19 +9,19 @@ import { useSession } from "./useSession";
 export default function App() {
   const { user, setUser, loading, logout } = useSession();
   if (loading) return <main><p>Loading...</p></main>;
-  if (!user) return <Login role="admin" onLogin={setUser} />;
+  if (!user) return <Login roles={["admin", "editor"]} onLogin={setUser} />;
   return (
     <>
       <header>
         <h1>Letter Studio</h1>
-        <span>{user.name} <button className="secondary" onClick={logout}>Sign out</button></span>
+        <span>{user.name} ({user.role}) <button className="secondary" onClick={logout}>Sign out</button></span>
       </header>
-      <Letters />
+      <Letters canSend={user.role === "admin"} />
     </>
   );
 }
 
-function Letters() {
+function Letters({ canSend }: { canSend: boolean }) {
   const l = useLetters();
   const [editing, setEditing] = useState<Letter | null>(null);
 
@@ -49,6 +49,7 @@ function Letters() {
         onCancel={() => setEditing(null)}
       />
       <LettersTable
+        canSend={canSend}
         letters={l.letters}
         recipients={l.recipients}
         selected={l.selected}
