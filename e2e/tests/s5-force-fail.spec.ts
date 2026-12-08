@@ -2,7 +2,7 @@
 // seed: seed.spec.ts
 
 import { test, expect } from "../fixtures";
-import { reset, adminLogin, portalLogin, createLetter, newSession } from "./helpers";
+import { reset, adminLogin, portalLogin, createLetter, newSession, urls } from "./helpers";
 
 test.describe("Letters", () => {
   test.beforeEach(async () => {
@@ -33,6 +33,16 @@ test.describe("Letters", () => {
       const inboxRow = alice.page.getByRole("row").filter({ hasText: title });
       await expect(inboxRow.getByRole("cell", { name: "failed" })).toBeVisible();
       await expect(alice.page.getByRole("link", { name: title })).toHaveCount(0); // not openable
+
+      // 5. Opening the failed letter by URL says it could not be delivered, with no content.
+      const id = await alice.page.evaluate(async (api) => {
+        const r = await fetch(`${api}/inbox`, { headers: { Authorization: `Bearer ${localStorage.getItem("token")}` } });
+        return ((await r.json()) as { id: number }[])[0].id;
+      }, urls.api);
+      await alice.page.goto(`${urls.portal}/letters/${id}`);
+      await expect(alice.page.getByText("This letter could not be delivered. Please contact support.")).toBeVisible();
+      await expect(alice.page.getByText("being prepared")).toHaveCount(0);
+      await expect(alice.page.getByRole("article", { name: "Letter content" })).toHaveCount(0);
     } finally {
       await alice.context.close();
     }
