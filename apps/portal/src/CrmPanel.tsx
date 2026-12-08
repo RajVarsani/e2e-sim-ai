@@ -25,14 +25,14 @@ export default function CrmPanel() {
       <h2>CRM</h2>
       {data?.connected ? (
         <>
-          <p className="ok" role="status">CRM connected</p>
+          <p className="ok" role="status">Your CRM is connected</p>
           <button className="secondary" onClick={disconnect}>Disconnect CRM</button>
           {error && <p className="error" role="alert">{error}</p>}
           <h3>Clients ({data.clients.length})</h3>
           <ClientList />
         </>
       ) : (
-        <button onClick={connect}>Connect CRM</button>
+        <button onClick={connect}>Connect your CRM</button>
       )}
     </main>
   );
