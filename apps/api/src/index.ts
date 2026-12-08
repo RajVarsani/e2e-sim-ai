@@ -143,6 +143,12 @@ app.get("/crm/connection", auth, (c) => {
   const clients = db.query("SELECT external_id AS id, name, email FROM crm_clients WHERE user_id = ? ORDER BY id").all(u.id);
   return c.json({ connected: !!conn, connectedAt: conn?.connected_at ?? null, clients });
 });
+app.get("/crm/clients", auth, (c) => {
+  const u = c.get("user");
+  const q = (c.req.query("q") ?? "").trim().toLowerCase();
+  const clients = db.query("SELECT external_id AS id, name, email FROM crm_clients WHERE user_id = ? ORDER BY id").all(u.id) as { id: string; name: string; email: string }[];
+  return c.json(q ? clients.filter((cl) => cl.name?.toLowerCase().includes(q) || cl.email?.toLowerCase().includes(q)) : clients);
+});
 app.post("/crm/connect", auth, async (c) => {
   const u = c.get("user");
   const { code, redirectUri } = await c.req.json();
