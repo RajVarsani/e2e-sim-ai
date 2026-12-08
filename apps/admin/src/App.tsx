@@ -26,6 +26,8 @@ function Letters() {
   const [recipients, setRecipients] = useState<Recipient[]>([]);
   const [editing, setEditing] = useState<Letter | null>(null);
   const [error, setError] = useState("");
+  const [selected, setSelected] = useState<number[]>([]);
+  const [notice, setNotice] = useState("");
 
   const load = useCallback(() => api<Letter[]>("/letters").then(setLetters).catch((e) => setError(e.message)), []);
   useEffect(() => { load(); api<Recipient[]>("/users").then(setRecipients); }, [load]);
@@ -54,6 +56,18 @@ function Letters() {
     try { await api(`/letters/${l.id}/publish${q}`, { method: "POST" }); await load(); } catch (err) { setError((err as Error).message); }
   }
 
+  const toggle = (id: number, on: boolean) => setSelected((s) => (on ? [...s, id] : s.filter((x) => x !== id)));
+  async function publishSelected() {
+    const ids = selected;
+    const q = new URLSearchParams(location.search).get("forceFail") === "1" ? "?forceFail=1" : "";
+    try {
+      await Promise.all(ids.map((id) => api(`/letters/${id}/publish${q}`, { method: "POST" })));
+      setSelected([]);
+      setNotice(`Published ${ids.length} letters`);
+      await load();
+    } catch (err) { setError((err as Error).message); }
+  }
+
   return (
     <main>
       <h2>{editing ? `Edit letter #${editing.id}` : "New letter"}</h2>
@@ -74,11 +88,14 @@ function Letters() {
       </form>
 
       <h2>Letters</h2>
+      <button onClick={publishSelected} disabled={selected.length === 0}>Publish selected</button>
+      {notice && <p className="ok" role="status">{notice}</p>}
       <table>
-        <thead><tr><th>Title</th><th>Recipient</th><th>Status</th><th>Actions</th></tr></thead>
+        <thead><tr><th></th><th>Title</th><th>Recipient</th><th>Status</th><th>Actions</th></tr></thead>
         <tbody>
           {letters.map((l) => (
             <tr key={l.id}>
+              <td>{!l.published && <input type="checkbox" aria-label={`Select ${l.title}`} checked={selected.includes(l.id)} onChange={(e) => toggle(l.id, e.target.checked)} />}</td>
               <td>{l.title}</td>
               <td>{recipients.find((r) => r.id === l.recipientId)?.name ?? l.recipientId}</td>
               <td><span className={`status status-${l.status}`}>{l.status}</span></td>
@@ -88,7 +105,7 @@ function Letters() {
               </td>
             </tr>
           ))}
-          {letters.length === 0 && <tr><td colSpan={4}>No letters yet.</td></tr>}
+          {letters.length === 0 && <tr><td colSpan={5}>No letters yet.</td></tr>}
         </tbody>
       </table>
     </main>
