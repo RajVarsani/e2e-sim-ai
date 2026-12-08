@@ -14,3 +14,4 @@ th, td { text-align: left; padding: 8px; border-bottom: 1px solid #eee; font-siz
 .status-rendering { background: #fde9a8; } .status-delivered { background: #bfe8c2; } .status-failed { background: #f5b5b5; }
 .error { color: #b00020; } .ok { color: #1b6e2a; }
 article { background: #fff; padding: 16px; border: 1px solid #ddd; border-radius: 6px; white-space: pre-wrap; }
+.badge { background: #1b6e2a; color: #fff; border-radius: 3px; font-size: 11px; padding: 1px 6px; }

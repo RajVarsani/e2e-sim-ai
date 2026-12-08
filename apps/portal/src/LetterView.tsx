@@ -3,7 +3,7 @@ import { api } from "./api";
 import { Link } from "./router";
 import { usePoll } from "./usePoll";
 
-type Item = { id: number; title: string; status: string; content: string | null };
+type Item = { id: number; title: string; status: string; read: boolean; content: string | null };
 
 export default function LetterView({ id }: { id: number }) {
   const fetchOne = useCallback(() => api<Item>(`/inbox/${id}`), [id]);
