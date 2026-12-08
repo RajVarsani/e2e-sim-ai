@@ -14,7 +14,7 @@ test.describe("Letters", () => {
         letters: [
           { title: "Draft one", body: "a", recipientEmail: "alice@example.test" },
           { title: "Draft two", body: "b", recipientEmail: "alice@example.test" },
-          { title: "Ready one", body: "c", recipientEmail: "alice@example.test", status: "ready" },
+          { title: "Ready one", body: "c", recipientEmail: "alice@example.test", status: "delivered" },
         ],
       }),
     });
@@ -23,7 +23,7 @@ test.describe("Letters", () => {
     await adminLogin(page, "/?forceFail=1");
     const table = page.getByRole("table");
     const filter = page.getByLabel("Status");
-    await expect(filter.locator("option")).toHaveText(["All", "draft", "rendering", "ready", "failed"]);
+    await expect(filter.locator("option")).toHaveText(["All", "draft", "rendering", "delivered", "failed"]);
 
     await page.getByRole("row").filter({ hasText: "Draft one" }).getByRole("button", { name: "Send" }).click();
     await expect(page.getByRole("row").filter({ hasText: "Draft one" }).getByRole("cell", { name: "failed" })).toBeVisible({ timeout: 15_000 });
@@ -44,7 +44,7 @@ test.describe("Letters", () => {
     await filter.selectOption("draft");
     await expect(page.getByText("No letters with this status.")).toBeVisible();
 
-    await filter.selectOption("ready");
+    await filter.selectOption("delivered");
     await expect(table.getByText("Ready one")).toBeVisible();
     await expect(table.getByText("Draft one")).toHaveCount(0);
 

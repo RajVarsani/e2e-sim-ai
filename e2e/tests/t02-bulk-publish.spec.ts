@@ -41,7 +41,7 @@ test.describe("Letters", () => {
     await expect(rowB).toContainText(/draft/i);
     for (const t of ["Bulk A", "Bulk C"]) {
       const row = page.locator("tr").filter({ hasText: t });
-      await expect(row).toContainText(/ready/i, { timeout: 15_000 });
+      await expect(row).toContainText(/delivered/i, { timeout: 15_000 });
     }
     await expect(rowB).toContainText(/draft/i);
   });

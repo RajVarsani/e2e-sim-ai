@@ -20,7 +20,7 @@ test.describe("Letters", () => {
     await expect(row.getByRole("button", { name: "Duplicate" })).toHaveCount(0);
 
     await row.getByRole("button", { name: "Send" }).click();
-    await expect(row.getByRole("cell", { name: "ready" })).toBeVisible({ timeout: 15_000 });
+    await expect(row.getByRole("cell", { name: "delivered" })).toBeVisible({ timeout: 15_000 });
     await expect(row.getByRole("button", { name: "Edit" })).toHaveCount(0);
 
     // API refuses edits of published letters
@@ -47,6 +47,6 @@ test.describe("Letters", () => {
     await editForm.getByLabel("Body").fill("Edited copy");
     await editForm.getByRole("button", { name: "Save changes" }).click();
     await copy.getByRole("button", { name: "Send" }).click();
-    await expect(copy.getByRole("cell", { name: "ready" })).toBeVisible({ timeout: 15_000 });
+    await expect(copy.getByRole("cell", { name: "delivered" })).toBeVisible({ timeout: 15_000 });
   });
 });

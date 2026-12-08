@@ -21,6 +21,7 @@ CREATE TABLE IF NOT EXISTS crm_clients (id INTEGER PRIMARY KEY, user_id INTEGER,
 `);
 
 try { db.exec("ALTER TABLE letters ADD COLUMN read_at INTEGER"); } catch {}
+db.exec("UPDATE letters SET status = 'delivered' WHERE status = 'ready'");
 
 export function wipeAndSeed() {
   db.exec("DELETE FROM users; DELETE FROM sessions; DELETE FROM letters; DELETE FROM crm_connections; DELETE FROM crm_clients; DELETE FROM templates;");

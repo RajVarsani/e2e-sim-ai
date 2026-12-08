@@ -2,7 +2,7 @@
 
 ## Application Overview
 
-Test plan for the letters system: admin app (http://admin.localhost:5201), portal (http://portal.localhost:5202), crm (http://crm.localhost:5203), api (5200). Admin manages letters (CRUD, Publish, async render 2-6s: draft/rendering/ready/failed, ?forceFail=1 forces failure with Retry). Portal shows inbox, letter view and Connect CRM via cross-origin OAuth. Credentials: admin admin@example.test/admin-pass-1; portal alice@example.test/alice-pass-1, bob@example.test/bob-pass-1; crm crm.user@example.test/crm-pass-1.
+Test plan for the letters system: admin app (http://admin.localhost:5201), portal (http://portal.localhost:5202), crm (http://crm.localhost:5203), api (5200). Admin manages letters (CRUD, Publish, async render 2-6s: draft/rendering/delivered/failed, ?forceFail=1 forces failure with Retry). Portal shows inbox, letter view and Connect CRM via cross-origin OAuth. Credentials: admin admin@example.test/admin-pass-1; portal alice@example.test/alice-pass-1, bob@example.test/bob-pass-1; crm crm.user@example.test/crm-pass-1.
 
 ## Test Scenarios
 
@@ -36,7 +36,7 @@ Test plan for the letters system: admin app (http://admin.localhost:5201), porta
   3. Click Send.
     - expect: Status changes to rendering
   4. Wait up to ~10s for the render.
-    - expect: Status becomes ready
+    - expect: Status becomes delivered
   5. In a second browser context/session open http://portal.localhost:5202 and sign in as alice@example.test / alice-pass-1.
     - expect: Alice inbox is shown
   6. Open the 'Welcome for Alice' letter from the inbox.
@@ -62,12 +62,12 @@ Test plan for the letters system: admin app (http://admin.localhost:5201), porta
 **File:** `tests/letters/s4-edit-published.spec.ts`
 
 **Steps:**
-  1. In admin, sign in, create letter 'Welcome for Alice' for Alice, publish and wait for ready.
-    - expect: Status is ready
+  1. In admin, sign in, create letter 'Welcome for Alice' for Alice, publish and wait for delivered.
+    - expect: Status is delivered
   2. Edit the letter body to 'Updated body text' and save.
     - expect: Status changes to rendering
   3. Wait up to ~10s.
-    - expect: Status returns to ready
+    - expect: Status returns to delivered
   4. In a second session sign in to portal as Alice and open the letter from inbox.
     - expect: Letter body shows 'Updated body text', not the old body
 
@@ -91,8 +91,8 @@ Test plan for the letters system: admin app (http://admin.localhost:5201), porta
 **File:** `tests/letters/s6-bob-isolation.spec.ts`
 
 **Steps:**
-  1. In admin, create and publish 'Welcome for Alice' for Alice, wait for ready, and note the letter id from the URL or Alice's inbox link (/letters/<id>).
-    - expect: Letter is ready; id captured
+  1. In admin, create and publish 'Welcome for Alice' for Alice, wait for delivered, and note the letter id from the URL or Alice's inbox link (/letters/<id>).
+    - expect: Letter is delivered; id captured
   2. In a separate session sign in to portal as bob@example.test / bob-pass-1.
     - expect: Bob inbox is shown and does not contain 'Welcome for Alice'
   3. Navigate directly to http://portal.localhost:5202/letters/<id>.

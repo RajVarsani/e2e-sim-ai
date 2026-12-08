@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { Letter, Recipient } from "./types";
 
-const STATUSES = ["draft", "rendering", "ready", "failed"];
+const STATUSES = ["draft", "rendering", "delivered", "failed"];
 
 type Props = {
   letters: Letter[];
